@@ -1,93 +1,154 @@
-import { View, Text, FlatList, StatusBar } from "react-native";
+import { View, Text, FlatList, StatusBar, TouchableOpacity, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Typography } from "../../assets/typography";
-import { Colors } from "../../assets/Color.js";
+import { useAuthSession } from "../../hooks/useAuthSession";
+import { useNotifications } from "../../hooks/useNotifications";
 
-const NOTIFICATIONS = [
-  {
-    id: "1",
-    title: "Booking Confirmed",
-    message: "Your Karachi → Lahore trip on SkyLine Express is confirmed.",
-    time: "2 min ago",
-    icon: "checkmark-circle",
-  },
-  {
-    id: "2",
-    title: "Departure Reminder",
-    message: "Your bus departs tomorrow at 8:00 AM from Karachi Terminal.",
-    time: "1 hour ago",
-    icon: "time",
-  },
-  {
-    id: "3",
-    title: "Special Offer",
-    message: "Get 15% off on your next intercity booking with City Connect.",
-    time: "3 hours ago",
-    icon: "pricetag",
-  },
-  {
-    id: "4",
-    title: "Route Update",
-    message: "Metro Transit added a new Lahore → Islamabad route.",
-    time: "Yesterday",
-    icon: "bus",
-  },
-];
+const GREEN = "#1CBF8E";
+const GREEN_DARK = "#149A73";
+const GREEN_BG = "#E8F8F2";
 
-export default function Notifications() {
-  const renderItem = ({ item }) => (
-    <View className="bg-[#F9FAFB] rounded-2xl p-4 mb-3 mx-4 flex-row border border-[#E4E7EC]">
-      <View
-        style={{ backgroundColor: Colors.ICON_BG }}
-        className="w-12 h-12 rounded-full items-center justify-center mr-3"
-      >
-        <Ionicons name={item.icon} size={24} color={Colors.ICON} />
+function MixedText({ parts, size = 13 }) {
+  return (
+    <Text style={{ fontSize: size, lineHeight: size + 6 }}>
+      {(parts || []).map((part, i) => (
+        <Text
+          key={i}
+          style={{
+            fontFamily: part.bold ? "Urbanist_700Bold" : "Urbanist_400Regular",
+            color: part.bold ? "#101828" : "#475467",
+          }}
+        >
+          {part.text}
+        </Text>
+      ))}
+    </Text>
+  );
+}
+
+function CountdownBadge({ hours, minutes }) {
+  return (
+    <View className="flex-row rounded-full overflow-hidden">
+      <View style={{ backgroundColor: GREEN_DARK }} className="px-2.5 py-1.5">
+        <Text style={{ fontFamily: "Urbanist_700Bold" }} className="text-white text-[11px]">
+          {hours}
+        </Text>
       </View>
-      <View className="flex-1">
-        <View className="flex-row items-center justify-between mb-1">
-          <Text
-            style={[
-              Typography.body,
-              { fontFamily: "Urbanist_600SemiBold", flex: 1 },
-            ]}
-          >
-            {item.title}
-          </Text>
-          <Text style={[Typography.label, { fontSize: 11, marginLeft: 8 }]}>
-            {item.time}
-          </Text>
-        </View>
-        <Text style={Typography.label}>{item.message}</Text>
+      <View style={{ backgroundColor: GREEN }} className="px-2.5 py-1.5">
+        <Text style={{ fontFamily: "Urbanist_700Bold" }} className="text-white text-[11px]">
+          {minutes}
+        </Text>
       </View>
     </View>
   );
+}
 
+function NotificationRow({ item }) {
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <View className="flex-row items-start px-4 py-3">
+      <View style={{ backgroundColor: "#F2F4F7" }} className="w-11 h-11 rounded-full items-center justify-center mr-3">
+        <Ionicons name="bus" size={18} color="#98A2B3" />
+      </View>
 
-      <View className="px-4 pt-2 pb-4">
-        <Text style={Typography.screenTitle}>Notifications</Text>
-        <Text style={[Typography.screenSubtitle, { marginTop: 4 }]}>
-          Stay updated on your journeys
+      <View className="flex-1">
+        <MixedText parts={item.parts} />
+        <Text style={{ fontFamily: "Urbanist_400Regular" }} className="text-[11px] text-[#98A2B3] mt-1.5">
+          {item.time}
         </Text>
       </View>
 
-      <FlatList
-        data={NOTIFICATIONS}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingBottom: 24 }}
-        ListEmptyComponent={
-          <View className="items-center py-20">
-            <Ionicons name="notifications-off" size={48} color="#989898" />
-            <Text style={[Typography.label, { marginTop: 16 }]}>
-              No notifications yet
-            </Text>
-          </View>
-        }
-      />
-    </SafeAreaView>
+      {item.badge ? (
+        <View className="ml-2 mt-0.5">
+          <CountdownBadge hours={item.badge.hours} minutes={item.badge.minutes} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+export default function Notifications() {
+  const router = useRouter();
+  const { userEmail, isGuest } = useAuthSession();
+  const { data: sections = [], isLoading, refetch, isFetching } = useNotifications(userEmail, isGuest);
+
+  return (
+    <View className="flex-1 bg-white">
+      <SafeAreaView edges={["top"]} className="bg-white">
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+
+        <View className="flex-row items-center justify-between px-4 pt-1 pb-3">
+          <TouchableOpacity
+            onPress={() => router.back()}
+            activeOpacity={0.8}
+            style={{ backgroundColor: GREEN_BG }}
+            className="w-11 h-11 rounded-full items-center justify-center"
+          >
+            <Ionicons name="arrow-back" size={20} color={GREEN} />
+          </TouchableOpacity>
+
+          <Text style={{ fontFamily: "Urbanist_700Bold" }} className="text-[18px] text-[#101828]">
+            Notification
+          </Text>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            className="w-11 h-11 items-center justify-center"
+            onPress={() => refetch()}
+          >
+            <Ionicons name="ellipsis-vertical" size={20} color={GREEN} />
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+
+      <Text
+        style={{ fontFamily: "Urbanist_400Regular", fontSize: 12, color: "#98A2B3", paddingHorizontal: 16, marginBottom: 4 }}
+      >
+        {isGuest
+          ? "Guest preview · sign in to see your notifications"
+          : `Your notifications${isFetching ? " · refreshing…" : ""}`}
+      </Text>
+
+      {isLoading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator size="large" color={GREEN} />
+        </View>
+      ) : (
+        <FlatList
+          data={sections}
+          keyExtractor={(section) => section.title}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 16, flexGrow: 1 }}
+          onRefresh={refetch}
+          refreshing={isFetching}
+          renderItem={({ item: section }) => (
+            <View>
+              <Text
+                style={{ fontFamily: "Urbanist_700Bold" }}
+                className="text-[13px] text-[#101828] px-4 mt-2 mb-1"
+              >
+                {section.title}
+              </Text>
+              {(section.data || []).map((row, index) => (
+                <View key={row.id}>
+                  <NotificationRow item={row} />
+                  {index < section.data.length - 1 ? (
+                    <View className="h-[1px] bg-[#EEF1F4] ml-16 mr-4" />
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          )}
+          ListEmptyComponent={
+            <View className="items-center py-20">
+              <Ionicons name="notifications-off" size={48} color="#98A2B3" />
+              <Text style={{ fontFamily: "Urbanist_400Regular" }} className="text-[#98A2B3] mt-4">
+                No notifications yet
+              </Text>
+            </View>
+          }
+        />
+      )}
+    </View>
   );
 }

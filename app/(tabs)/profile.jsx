@@ -5,6 +5,7 @@ import {
   Alert,
   ScrollView,
   StatusBar,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useEffect, useState } from "react";
@@ -15,16 +16,54 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Typography } from "../../assets/typography";
 import { Colors } from "../../assets/Color.js";
 
+const GREEN = "#1CBF8E";
+const GREEN_BG = "#E8F8F2";
+
+function MenuRow({ icon, title, onPress, isLast }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.7}
+      className={`flex-row items-center px-1 py-3.5 ${
+        isLast ? "" : "border-b border-[#F0F2F5]"
+      }`}
+    >
+      <View
+        style={{ backgroundColor: GREEN_BG }}
+        className="w-10 h-10 rounded-full items-center justify-center mr-3.5"
+      >
+        <Ionicons name={icon} size={19} color={GREEN} />
+      </View>
+      <Text
+        style={{ fontFamily: "Urbanist_600SemiBold" }}
+        className="text-[15px] flex-1 text-[#101828]"
+      >
+        {title}
+      </Text>
+      <Ionicons name="chevron-forward" size={18} color="#D0D5DD" />
+    </TouchableOpacity>
+  );
+}
+
 export default function Profile() {
   const router = useRouter();
   const auth = getAuth();
   const [userEmail, setUserEmail] = useState(null);
+  const [profileImage, setProfileImage] = useState(null);
+  const [displayName, setDisplayName] = useState(null);
 
   useEffect(() => {
     AsyncStorage.getItem("userEmail").then(setUserEmail);
+    AsyncStorage.getItem("userProfileImage").then((uri) => {
+      if (uri) setProfileImage(uri);
+    });
+    AsyncStorage.getItem("userName").then((name) => {
+      if (name) setDisplayName(name);
+    });
   }, []);
 
   const userInitial = userEmail ? userEmail.charAt(0).toUpperCase() : "G";
+  const nameToShow = displayName ?? (userEmail ? userEmail.split("@")[0] : "Guest User");
 
   const handleLogout = () => {
     Alert.alert("Confirm Logout", "Are you sure you want to logout?", [
@@ -45,222 +84,110 @@ export default function Profile() {
     ]);
   };
 
-  const menuItems = userEmail
-    ? [
-        {
-          icon: "ticket",
-          title: "My Bookings",
-          subtitle: "View trip history",
-          onPress: () => router.push("/booking"),
-        },
-        {
-          icon: "card",
-          title: "Payment Methods",
-          subtitle: "Manage payment options",
-          onPress: () => router.push("/settings/payment-methods"),
-        },
-        {
-          icon: "location",
-          title: "Saved Addresses",
-          subtitle: "Pickup & drop-off locations",
-          onPress: () => router.push("/settings/saved-addresses"),
-        },
-        {
-          icon: "help-circle",
-          title: "Help & Support",
-          subtitle: "Get assistance",
-          onPress: () => router.push("/settings/help-support"),
-        },
-        {
-          icon: "person",
-          title: "Edit Profile",
-          subtitle: "Update your details",
-          onPress: () => router.push("/settings/edit-profile"),
-        },
-      ]
-    : [];
+  const menuItems = [
+    { icon: "notifications-outline", title: "Notification", onPress: () => router.push("/notifications") },
+    { icon: "settings-outline", title: "Setting", onPress: () => router.push("/settings/profilesetting") },
+    { icon: "gift-outline", title: "Book and Earn", onPress: () => router.push("/settings/bookandearn") },
+    { icon: "location-outline", title: "My Location", onPress: () => router.push("/settings/my-location") },
+    { icon: "wallet-outline", title: "Wallet", onPress: () => router.push("/settings/wallet") },
+    { icon: "call-outline", title: "Contact Number", onPress: () => router.push("/settings/contact-number") },
+    { icon: "ticket-outline", title: "My Bookings", onPress: () => router.push("/booking") },
+    { icon: "people-outline", title: "Referral And Earn", onPress: () => router.push("/settings/earnings") },
+    { icon: "bookmark-outline", title: "Saved Agencies", onPress: () => router.push("/settings/saved-agencies") },
+  ];
+
+  const allRows = userEmail
+    ? [...menuItems, { icon: "log-out-outline", title: "Logout", onPress: handleLogout }]
+    : menuItems;
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="pt-6 pb-10 px-6 rounded-b-3xl" style={{ backgroundColor: Colors.ICON }}>
-          <View className="items-center">
-            <View className="w-20 h-20 rounded-full bg-white items-center justify-center mb-3">
-              <Text
-                style={{
-                  fontFamily: "Urbanist_700Bold",
-                  fontSize: 32,
-                  color: Colors.ICON,
-                }}
-              >
-                {userInitial}
-              </Text>
-            </View>
-            <Text
-              style={{
-                fontFamily: "Urbanist_700Bold",
-                fontSize: 22,
-                color: "#FFFFFF",
-              }}
+
+      {/* Header */}
+      <View className="flex-row items-center px-4 pt-1 pb-2">
+        <TouchableOpacity
+          onPress={() => router.back()}
+          activeOpacity={0.8}
+          style={{ backgroundColor: GREEN_BG }}
+          className="w-11 h-11 rounded-full items-center justify-center"
+        >
+          <Ionicons name="arrow-back" size={20} color={GREEN} />
+        </TouchableOpacity>
+
+        <Text
+          style={{ fontFamily: "Urbanist_700Bold" }}
+          className="text-[18px] text-[#101828] flex-1 text-center mr-11"
+        >
+          Profile
+        </Text>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+        {/* Avatar */}
+        <View className="items-center pt-2 pb-6">
+          <View className="relative">
+            <View
+              className="w-24 h-24 rounded-full items-center justify-center overflow-hidden bg-[#F2F4F7]"
+              style={{ borderWidth: 3, borderColor: "#FFFFFF", shadowColor: "#101828", shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 4 }}
             >
-              {userEmail ? "Welcome Back!" : "Guest User"}
-            </Text>
-            {userEmail && (
-              <Text
-                style={{
-                  fontFamily: "Urbanist_400Regular",
-                  fontSize: 14,
-                  color: "rgba(255,255,255,0.85)",
-                  marginTop: 4,
-                }}
-              >
-                {userEmail}
-              </Text>
-            )}
+              {profileImage ? (
+                <Image source={{ uri: profileImage }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+              ) : (
+                <Text style={{ fontFamily: "Urbanist_700Bold", fontSize: 34, color: GREEN }}>
+                  {userInitial}
+                </Text>
+              )}
+            </View>
+            {/* Online indicator */}
+            <View
+              className="absolute bottom-1 right-1 w-5 h-5 rounded-full items-center justify-center"
+              style={{ backgroundColor: GREEN, borderWidth: 2.5, borderColor: "#FFFFFF" }}
+            />
           </View>
+
+          <Text
+            style={{ fontFamily: "Urbanist_700Bold" }}
+            className="text-[18px] text-[#101828] mt-3"
+          >
+            {nameToShow}
+          </Text>
         </View>
 
-        <View className="px-6 pt-6 pb-8">
-          {userEmail ? (
-            <>
-              <View className="flex-row justify-around bg-[#F9FAFB] rounded-2xl p-5 mb-6 border border-[#E4E7EC]">
-                <View className="items-center">
-                  <Text
-                    style={{
-                      fontFamily: "Urbanist_700Bold",
-                      fontSize: 22,
-                      color: Colors.ICON,
-                    }}
-                  >
-                    3
-                  </Text>
-                  <Text style={Typography.label}>Trips</Text>
-                </View>
-                <View className="items-center">
-                  <Text
-                    style={{
-                      fontFamily: "Urbanist_700Bold",
-                      fontSize: 22,
-                      color: Colors.ICON,
-                    }}
-                  >
-                    2
-                  </Text>
-                  <Text style={Typography.label}>Upcoming</Text>
-                </View>
-                <View className="items-center">
-                  <Text
-                    style={{
-                      fontFamily: "Urbanist_700Bold",
-                      fontSize: 22,
-                      color: Colors.ICON,
-                    }}
-                  >
-                    6
-                  </Text>
-                  <Text style={Typography.label}>Agencies</Text>
-                </View>
-              </View>
+        {/* Menu list */}
+        <View className="px-5">
+          <View className="bg-white rounded-2xl">
+            {allRows.map((item, index) => (
+              <MenuRow
+                key={item.title}
+                icon={item.icon}
+                title={item.title}
+                onPress={item.onPress}
+                isLast={index === allRows.length - 1}
+              />
+            ))}
+          </View>
 
-              {menuItems.map((item) => (
-                <TouchableOpacity
-                  key={item.title}
-                  className="bg-[#F9FAFB] rounded-xl p-4 flex-row items-center justify-between mb-3 border border-[#E4E7EC]"
-                  onPress={item.onPress}
-                  activeOpacity={0.85}
-                >
-                  <View className="flex-row items-center flex-1">
-                    <Ionicons name={item.icon} size={24} color={Colors.ICON} />
-                    <View className="ml-3 flex-1">
-                      <Text
-                        style={[
-                          Typography.body,
-                          { fontFamily: "Urbanist_600SemiBold" },
-                        ]}
-                      >
-                        {item.title}
-                      </Text>
-                      <Text style={[Typography.label, { fontSize: 12, marginTop: 2 }]}>
-                        {item.subtitle}
-                      </Text>
-                    </View>
-                  </View>
-                  <Ionicons name="chevron-forward" size={22} color="#989898" />
-                </TouchableOpacity>
-              ))}
-
-              <TouchableOpacity
-                onPress={handleLogout}
-                className="bg-red-50 border-2 border-red-400 rounded-xl p-4 flex-row items-center justify-center mt-4"
-                activeOpacity={0.85}
+          {!userEmail && (
+            <TouchableOpacity
+              onPress={() => router.push("/signin")}
+              activeOpacity={0.85}
+              style={{ backgroundColor: GREEN }}
+              className="rounded-xl p-4 flex-row items-center justify-center mt-5"
+            >
+              <Ionicons name="log-in-outline" size={20} color="#FFFFFF" />
+              <Text
+                style={{ fontFamily: "Urbanist_600SemiBold" }}
+                className="text-white text-[15px] ml-2"
               >
-                <Ionicons name="log-out" size={24} color="#ef4444" />
-                <Text
-                  style={{
-                    fontFamily: "Urbanist_600SemiBold",
-                    fontSize: 16,
-                    color: "#ef4444",
-                    marginLeft: 8,
-                  }}
-                >
-                  Logout
-                </Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <>
-              <View className="bg-[#F9FAFB] rounded-2xl p-6 mb-6 items-center border border-[#E4E7EC]">
-                <Ionicons name="bus" size={48} color={Colors.ICON} />
-                <Text style={[Typography.screenTitle, { marginTop: 16, marginBottom: 8 }]}>
-                  Join City to City
-                </Text>
-                <Text style={[Typography.label, { textAlign: "center" }]}>
-                  Sign in to book journeys, track trips, and manage your profile.
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                onPress={() => router.push("/signup")}
-                className="rounded-xl p-4 flex-row items-center justify-center mb-3"
-                style={{ backgroundColor: Colors.ICON }}
-                activeOpacity={0.85}
-              >
-                <Ionicons name="person-add" size={24} color="#FFFFFF" />
-                <Text
-                  style={{
-                    fontFamily: "Urbanist_600SemiBold",
-                    fontSize: 16,
-                    color: "#FFFFFF",
-                    marginLeft: 8,
-                  }}
-                >
-                  Create Account
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => router.push("/signin")}
-                className="border-2 rounded-xl p-4 flex-row items-center justify-center"
-                style={{ borderColor: Colors.ICON }}
-                activeOpacity={0.85}
-              >
-                <Ionicons name="log-in" size={24} color={Colors.ICON} />
-                <Text
-                  style={{
-                    fontFamily: "Urbanist_600SemiBold",
-                    fontSize: 16,
-                    color: Colors.ICON,
-                    marginLeft: 8,
-                  }}
-                >
-                  Sign In
-                </Text>
-              </TouchableOpacity>
-            </>
+                Sign In
+              </Text>
+            </TouchableOpacity>
           )}
         </View>
       </ScrollView>
+
+     
     </SafeAreaView>
   );
 }

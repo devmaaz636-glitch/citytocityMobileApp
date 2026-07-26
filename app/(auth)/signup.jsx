@@ -232,7 +232,7 @@ export default function Signup() {
                   activeOpacity={0.85}
                 >
                   <Text className="text-white text-base font-semibold">
-                    Sign in
+                    Sign Up
                   </Text>
                 </TouchableOpacity>
               </View>

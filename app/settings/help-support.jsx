@@ -72,24 +72,24 @@ const HelpSupport = () => {
 
   const faqItems = [
     {
-      question: "How do I place an order?",
-      answer: "Browse restaurants, add items to your cart, and proceed to checkout. Fill in your delivery details and payment information.",
+      question: "How to find a budget friendly trip?",
+      answer: "Travel during off-seasons, book early, compare prices, use public transport, and choose budget accommodations to save money",
     },
     {
-      question: "How long does delivery take?",
-      answer: "Delivery time varies by distance and restaurant. Typically 30-60 minutes. You can see estimated delivery time during checkout.",
+      question: "Can I get a real time response?",
+      answer: "Yes. Our app provides real-time updates, allowing you to receive the latest information, alerts, and responses instantly",
     },
     {
-      question: "Can I cancel my order?",
-      answer: "Yes, you can cancel orders that are pending or confirmed. Go to the Delivery tab and tap 'Cancel Order'.",
+      question: "Does the app provides referral?",
+      answer: "Yes. You can invite friends using the referral feature and earn rewards when they join and use the app.",
     },
     {
-      question: "What payment methods are accepted?",
-      answer: "We accept credit cards, debit cards, and digital wallets. You can save payment methods in Settings for faster checkout.",
+      question: "Is there any discount available?",
+      answer: "Yes. Discounts and special offers are available and updated regularly within the app.",
     },
     {
-      question: "How do I track my order?",
-      answer: "Go to the Delivery tab to see real-time order status and tracking information.",
+      question: "Is there any real-time  tracker?",
+      answer: "Yes. The app includes a real-time tracker, allowing you to monitor your trip, delivery, or service status live.",
     },
   ];
 
@@ -97,13 +97,13 @@ const HelpSupport = () => {
     {
       icon: "mail",
       title: "Email Support",
-      subtitle: "support@dinetime.com",
-      action: () => Linking.openURL("mailto:support@dinetime.com"),
+      subtitle: "support@citytocity.com",
+      action: () => Linking.openURL("mailto:support@citytocity.com"),
     },
     {
       icon: "call",
       title: "Phone Support",
-      subtitle: "1-800-DINETIME",
+      subtitle: "1-800-CITYTOCITY",
       action: () => Linking.openURL("tel:+18003463846"),
     },
     {
@@ -167,12 +167,12 @@ const HelpSupport = () => {
             <View className="mb-4">
               <Text className="text-[#344054]/70 text-sm mb-2">Category</Text>
               <View className="flex-row flex-wrap">
-                {["general", "order", "payment", "technical"].map((cat) => (
+                {["general", "payment", "technical"].map((cat) => (
                   <TouchableOpacity
                     key={cat}
                     onPress={() => setFormData({ ...formData, category: cat })}
                     className={`px-4 py-2 rounded-lg mr-2 mb-2 ${
-                      formData.category === cat ? "bg-[#f49b33]" : "bg-white"
+                      formData.category === cat ? "bg-[#1CBF8E]" : "bg-white"
                     }`}
                   >
                     <Text className="text-[#344054] text-sm font-semibold capitalize">{cat}</Text>
@@ -209,14 +209,14 @@ const HelpSupport = () => {
             <TouchableOpacity
               onPress={handleSubmitSupport}
               disabled={loading}
-              className="bg-[#f49b33] py-4 rounded-xl flex-row items-center justify-center"
+              className="bg-[#1CBF8E] py-4 rounded-xl flex-row items-center justify-center"
             >
               {loading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
                 <>
-                  <Ionicons name="send" size={24} color="#fff" />
-                  <Text className="text-[#344054] text-lg font-bold ml-2">Send Message</Text>
+                  <Ionicons name="send" size={24} color="000000" />
+                  <Text className="text-[#000000] text-lg font-bold ml-2">Send Message</Text>
                 </>
               )}
             </TouchableOpacity>

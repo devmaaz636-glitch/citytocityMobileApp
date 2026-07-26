@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+       "infoPlist": {
+    "NSContactsUsageDescription": "Allow access to your contacts so you can invite friends."
+  }
     },
     "android": {
       "adaptiveIcon": {
@@ -51,7 +54,9 @@
         {
           "photosPermission": "Allow City to City to access your photos for your profile picture."
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

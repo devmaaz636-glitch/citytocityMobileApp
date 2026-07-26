@@ -102,11 +102,22 @@ export default function AgencySeats() {
       .map((seat) => String(seat).padStart(2, "0"))
       .join(", ");
 
-    Alert.alert(
-      "Booking confirmed",
-      `${agency?.name ?? "Agency"}\n${from} → ${to}\n${date} at ${time}\nSeats: ${seatLabels}`,
-      [{ text: "OK", onPress: () => router.push("/booking") }]
-    );
+    const seatCount = selectedSeats.length;
+    const fare = String(seatCount * 3000);
+
+    router.push({
+      pathname: "/agency/mybookingdetails",
+      params: {
+        id: String(id),
+        date: date ?? "",
+        from: from ?? "",
+        to: to ?? "",
+        time: time ?? "",
+        seat: seatLabels,
+        fare,
+        year: String(new Date().getFullYear()),
+      },
+    });
   };
 
   if (!agency) {
